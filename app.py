@@ -4,7 +4,6 @@ import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from flask import Flask, render_template, request, url_for, jsonify
 from werkzeug.utils import secure_filename
-from anthropic import Anthropic
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -14,8 +13,6 @@ app.config['UPLOAD_FOLDER'] = os.path.join('static', 'uploads')
 app.config['MAX_CONTENT_LENGTH'] = 200 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif'}
-
-client = Anthropic()
 
 PROMPT_TEMPLATE = (
     "A cosmos flower with 8 glass petals arranged evenly like a clock, "
@@ -38,9 +35,26 @@ CLOCK_POSITIONS = [
     "petal 8 (10:30)",
 ]
 
+_anthropic_client = None
+
+def get_client():
+    global _anthropic_client
+    if _anthropic_client is None:
+        from anthropic import Anthropic
+        _anthropic_client = Anthropic()
+    return _anthropic_client
+
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def cleanup_old_uploads(folder, max_age_seconds=3600):
+    now = time.time()
+    for fname in os.listdir(folder):
+        fpath = os.path.join(folder, fname)
+        if os.path.isfile(fpath) and now - os.path.getmtime(fpath) > max_age_seconds:
+            os.remove(fpath)
 
 
 def describe_image(index, image_path):
@@ -55,7 +69,7 @@ def describe_image(index, image_path):
     }
     media_type = media_type_map.get(ext, 'image/jpeg')
 
-    response = client.messages.create(
+    response = get_client().messages.create(
         model='claude-haiku-4-5',
         max_tokens=120,
         messages=[{
@@ -79,7 +93,9 @@ def index():
 
 @app.route('/upload', methods=['POST'])
 def upload():
-    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    folder = app.config['UPLOAD_FOLDER']
+    os.makedirs(folder, exist_ok=True)
+    cleanup_old_uploads(folder)
     ts = int(time.time())
     images = []
     for i in range(1, 10):
@@ -87,7 +103,7 @@ def upload():
         if f and f.filename and allowed_file(f.filename):
             ext = f.filename.rsplit('.', 1)[1].lower()
             filename = f'petal{i}_{ts}.{ext}'
-            f.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+            f.save(os.path.join(folder, filename))
             images.append(url_for('static', filename=f'uploads/{filename}'))
         else:
             images.append(None)
@@ -97,16 +113,15 @@ def upload():
 @app.route('/generate-prompt', methods=['POST'])
 def generate_prompt():
     data = request.get_json()
-    image_urls = data.get('images', [])  # list of 9 static URLs or None
+    image_urls = data.get('images', [])
 
-    # Resolve URL paths to filesystem paths
+    upload_dir = os.path.realpath(app.config['UPLOAD_FOLDER'])
     tasks = []
     for i, url in enumerate(image_urls[:9]):
         if url:
-            # url like /static/uploads/petalN_ts.jpg
             rel = url.lstrip('/')
-            path = os.path.join(app.root_path, rel)
-            if os.path.exists(path):
+            path = os.path.realpath(os.path.join(app.root_path, rel))
+            if path.startswith(upload_dir + os.sep) and os.path.exists(path):
                 tasks.append((i, path))
 
     descriptions = [None] * 9
@@ -117,8 +132,8 @@ def generate_prompt():
             try:
                 idx, desc = future.result()
                 descriptions[idx] = desc
-            except Exception:
-                pass
+            except Exception as e:
+                app.logger.warning('describe_image failed: %s', e)
 
     petal_lines = []
     for i in range(8):
