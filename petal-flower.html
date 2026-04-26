@@ -66,6 +66,10 @@
     filter: brightness(0.88) saturate(1.25);
     transition: transform 0.5s ease, filter 0.5s ease;
     display: block;
+    -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 50%,
+      black 0%, black 38%, rgba(0,0,0,0.6) 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 72% 78% at 50% 50%,
+      black 0%, black 38%, rgba(0,0,0,0.6) 62%, transparent 100%);
   }
 
   .petal:hover img {
