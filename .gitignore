@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# アップロード画像
+static/uploads/
+
+# Flask / デバッグ
+instance/
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosmos Petal Worlds</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: radial-gradient(ellipse at center, #12002a 0%, #060608 70%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ── 花 ── */
+  .flower {
+    position: relative;
+    width: 520px;
+    height: 520px;
+    animation: slowSpin 80s linear infinite;
+  }
+
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .petal {
+    position: absolute;
+    width: 110px;
+    height: 220px;
+    left: 50%;
+    top: 50%;
+    margin-left: -55px;
+    margin-top: -110px;
+    transform-origin: 50% 100%;
+    border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1.5px rgba(255,255,255,0.12),
+      0 0 18px rgba(255,255,255,0.06),
+      inset 0 0 35px rgba(0,0,0,0.35);
+    cursor: pointer;
+    transition: filter 0.4s ease;
+  }
+
+  .petal:nth-child(1) { transform: translateY(-125px) rotate(0deg);   }
+  .petal:nth-child(2) { transform: translateY(-125px) rotate(45deg);  }
+  .petal:nth-child(3) { transform: translateY(-125px) rotate(90deg);  }
+  .petal:nth-child(4) { transform: translateY(-125px) rotate(135deg); }
+  .petal:nth-child(5) { transform: translateY(-125px) rotate(180deg); }
+  .petal:nth-child(6) { transform: translateY(-125px) rotate(225deg); }
+  .petal:nth-child(7) { transform: translateY(-125px) rotate(270deg); }
+  .petal:nth-child(8) { transform: translateY(-125px) rotate(315deg); }
+
+  .petal img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.1);
+    filter: brightness(0.88) saturate(1.25);
+    transition: transform 0.5s ease, filter 0.5s ease;
+    display: block;
+  }
+
+  .petal:hover img {
+    transform: scale(1.18);
+    filter: brightness(1.15) saturate(1.6);
+  }
+
+  .petal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      140deg,
+      rgba(255,255,255,0.20) 0%,
+      rgba(255,255,255,0.05) 35%,
+      transparent 55%,
+      rgba(0,0,0,0.18) 100%
+    );
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  .petal-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    gap: 6px;
+    font-family: 'Georgia', serif;
+    letter-spacing: 0.05em;
+    background: rgba(255,255,255,0.03);
+  }
+  .petal-placeholder .icon { font-size: 22px; }
+
+  .center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, calc(-50% - 15px));
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 36% 30%,
+        #ffffff         0%,
+        rgba(210,230,255,0.9) 10%,
+        rgba(160,140,255,0.8) 28%,
+        rgba(110,55,230,1)   52%,
+        rgba(48,8,120,1)     76%,
+        rgba(12,2,40,1)     100%
+      );
+    box-shadow:
+      inset 0 2px 5px rgba(255,255,255,0.45),
+      0 0 0 1.5px rgba(170,140,255,0.35),
+      0 0 14px  rgba(130,70,255,0.85),
+      0 0 38px  rgba(100,40,220,0.55),
+      0 0 80px  rgba(80,20,200,0.22);
+    z-index: 10;
+    animation: gemGlow 5s ease-in-out infinite;
+  }
+
+  .center::before {
+    content: '';
+    position: absolute;
+    inset: -13px;
+    border-radius: 50%;
+    border: 1px solid rgba(160,120,255,0.22);
+    animation: haloBreath 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .center::after {
+    content: '';
+    position: absolute;
+    inset: -26px;
+    border-radius: 50%;
+    border: 1px solid rgba(130,90,255,0.11);
+    animation: haloBreath 5s ease-in-out infinite 0.9s;
+    pointer-events: none;
+  }
+
+  @keyframes gemGlow {
+    0%, 100% {
+      box-shadow:
+        inset 0 2px 5px rgba(255,255,255,0.45),
+        0 0 0 1.5px rgba(170,140,255,0.35),
+        0 0 14px rgba(130,70,255,0.85),
+        0 0 38px rgba(100,40,220,0.55),
+        0 0 80px rgba(80,20,200,0.22);
+    }
+    50% {
+      box-shadow:
+        inset 0 2px 5px rgba(255,255,255,0.55),
+        0 0 0 2px rgba(195,165,255,0.5),
+        0 0 22px rgba(155,90,255,1),
+        0 0 58px rgba(120,55,255,0.72),
+        0 0 120px rgba(100,35,230,0.32);
+    }
+  }
+
+  @keyframes haloBreath {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.06); }
+  }
+
+  .leaf {
+    position: absolute;
+    font-size: 20px;
+    opacity: 0.35;
+    animation: floatLeaf 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .leaf:nth-child(1) { top: 12%; left: 10%;   animation-delay: 0s;   }
+  .leaf:nth-child(2) { top: 72%; left: 7%;    animation-delay: 2.5s; }
+  .leaf:nth-child(3) { top: 15%; right: 9%;   animation-delay: 1s;   }
+  .leaf:nth-child(4) { top: 78%; right: 8%;   animation-delay: 3.5s; }
+  .leaf:nth-child(5) { bottom: 9%; left: 32%; animation-delay: 1.8s; }
+
+  @keyframes floatLeaf {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%       { transform: translateY(-12px) rotate(10deg); }
+  }
+
+  /* ── アップロードフォーム ── */
+  .upload-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.6rem;
+    z-index: 1;
+  }
+
+  .upload-title {
+    font-family: 'Georgia', serif;
+    font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+  .upload-title span {
+    display: block;
+    font-size: 0.7em;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
+    letter-spacing: 0.12em;
+    font-family: sans-serif;
+  }
+
+  .upload-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+    width: min(560px, 96vw);
+  }
+
+  .slot {
+    aspect-ratio: 1;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px dashed rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  }
+  .slot:hover {
+    border-color: rgba(255,200,230,0.5);
+    transform: scale(1.04);
+    background: rgba(255,255,255,0.09);
+  }
+  .slot.filled {
+    border-style: solid;
+    border-color: rgba(255,190,220,0.6);
+  }
+
+  .slot input[type=file] {
+    position: absolute; inset: 0; opacity: 0;
+    cursor: pointer; width: 100%; height: 100%; z-index: 3;
+  }
+
+  .slot-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 3px; pointer-events: none; z-index: 1;
+  }
+  .slot-label .plus {
+    font-size: 1.5rem;
+    color: rgba(255,255,255,0.3);
+    line-height: 1;
+  }
+  .slot-label .num {
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.08em;
+  }
+
+  .slot-preview {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover; display: none; z-index: 2;
+  }
+  .slot.filled .slot-label  { display: none; }
+  .slot.filled .slot-preview { display: block; }
+
+  .btn-bloom {
+    background: linear-gradient(135deg, #a855c8, #e040a0, #ff6b9d);
+    color: #fff;
+    border: none;
+    padding: 0.85rem 3.2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Georgia', serif;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: transform 0.18s, box-shadow 0.18s;
+    box-shadow: 0 4px 28px rgba(200, 60, 160, 0.4);
+  }
+  .btn-bloom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 36px rgba(200,60,160,0.6);
+  }
+  .btn-bloom:active { transform: translateY(0); }
+
+  /* ── 戻るリンク ── */
+  .back-link {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.28);
+    font-family: 'Georgia', serif;
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .back-link:hover { color: rgba(255,255,255,0.7); }
+</style>
+</head>
+<body>
+
+<div class="leaf">🍃</div>
+<div class="leaf">🍃</div>
+<div class="leaf">🍃</div>
+<div class="leaf">🍃</div>
+<div class="leaf">🍃</div>
+
+{% if images %}
+{# ── 花の表示 ── #}
+
+{% set icons = ['🌸','🏙️','🌃','🏚️','🏖️','🌻','🌲','🌊'] %}
+
+<div class="flower">
+  {% for i in range(8) %}
+  <div class="petal">
+    {% if images[i] %}
+      <img src="{{ images[i] }}" alt="petal {{ i+1 }}">
+    {% else %}
+      <div class="petal-placeholder">
+        <span class="icon">{{ icons[i] }}</span>
+        <span>未選択</span>
+      </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <div class="center"></div>
+</div>
+
+<a href="/" class="back-link">← もう一度作る</a>
+
+{% else %}
+{# ── アップロードフォーム ── #}
+
+<div class="upload-wrapper">
+  <div class="upload-title">
+    🌸 Cosmos Petal Worlds
+    <span>8枚の写真をアップロードして花を咲かせよう</span>
+  </div>
+
+  <form method="post" action="/upload" enctype="multipart/form-data"
+        style="display:contents" onsubmit="submitFlower(event)">
+    <div class="upload-grid">
+      {% for i in range(1, 9) %}
+      <div class="slot" id="slot{{ i }}">
+        <input type="file" name="image_{{ i }}" accept="image/*"
+               id="f{{ i }}" onchange="pick(this, {{ i }})">
+        <div class="slot-label">
+          <span class="plus">＋</span>
+          <span class="num">花弁 {{ i }}</span>
+        </div>
+        <img class="slot-preview" id="prev{{ i }}" src="" alt="">
+      </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn-bloom">花を咲かせる 🌸</button>
+  </form>
+</div>
+
+<script>
+const compressed = {};
+
+// Canvas で最大 1400px・JPEG 0.82 に圧縮して Blob を返す
+function compress(file) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(img.src);
+      const MAX = 1400;
+      const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.82);
+    };
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function pick(input, i) {
+  const file = input.files[0];
+  if (!file) return;
+  // プレビューはすぐ表示
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('prev' + i).src = e.target.result;
+    document.getElementById('slot' + i).classList.add('filled');
+  };
+  reader.readAsDataURL(file);
+  // バックグラウンドで圧縮して保持
+  compressed[i] = await compress(file);
+}
+
+async function submitFlower(e) {
+  e.preventDefault();
+  const btn = document.querySelector('.btn-bloom');
+  btn.textContent = '🌸 処理中…';
+  btn.disabled = true;
+
+  const fd = new FormData();
+  for (let i = 1; i <= 8; i++) {
+    if (compressed[i]) fd.append('image_' + i, compressed[i], 'petal' + i + '.jpg');
+  }
+
+  try {
+    const res = await fetch('/upload', { method: 'POST', body: fd });
+    const html = await res.text();
+    document.open();
+    document.write(html);
+    document.close();
+  } catch {
+    btn.textContent = '花を咲かせる 🌸';
+    btn.disabled = false;
+    alert('アップロードに失敗しました。もう一度お試しください。');
+  }
+}
+</script>
+
+{% endif %}
+
+</body>
+</html>

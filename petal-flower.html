@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosmos Petal Worlds</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: radial-gradient(ellipse at center, #12002a 0%, #060608 70%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .flower {
+    position: relative;
+    width: 520px;
+    height: 520px;
+    animation: slowSpin 80s linear infinite;
+  }
+
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* コスモスらしく：細長い楕円 */
+  .petal {
+    position: absolute;
+    width: 110px;
+    height: 220px;
+    left: 50%;
+    top: 50%;
+    margin-left: -55px;
+    margin-top: -110px;
+    transform-origin: 50% 100%;
+    border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1.5px rgba(255,255,255,0.12),
+      0 0 18px rgba(255,255,255,0.06),
+      inset 0 0 35px rgba(0,0,0,0.35);
+    cursor: pointer;
+    transition: filter 0.4s ease;
+  }
+
+  /* 8枚を45°ずつ配置 */
+  .petal:nth-child(1) { transform: translateY(-125px) rotate(0deg);   }
+  .petal:nth-child(2) { transform: translateY(-125px) rotate(45deg);  }
+  .petal:nth-child(3) { transform: translateY(-125px) rotate(90deg);  }
+  .petal:nth-child(4) { transform: translateY(-125px) rotate(135deg); }
+  .petal:nth-child(5) { transform: translateY(-125px) rotate(180deg); }
+  .petal:nth-child(6) { transform: translateY(-125px) rotate(225deg); }
+  .petal:nth-child(7) { transform: translateY(-125px) rotate(270deg); }
+  .petal:nth-child(8) { transform: translateY(-125px) rotate(315deg); }
+
+  .petal img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.1);
+    filter: brightness(0.88) saturate(1.25);
+    transition: transform 0.5s ease, filter 0.5s ease;
+    display: block;
+  }
+
+  .petal:hover img {
+    transform: scale(1.18);
+    filter: brightness(1.15) saturate(1.6);
+  }
+
+  /* ガラス光沢オーバーレイ */
+  .petal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      140deg,
+      rgba(255,255,255,0.20) 0%,
+      rgba(255,255,255,0.05) 35%,
+      transparent 55%,
+      rgba(0,0,0,0.18) 100%
+    );
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  /* プレースホルダー */
+  .petal-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    gap: 6px;
+    font-family: 'Georgia', serif;
+    letter-spacing: 0.05em;
+    background: rgba(255,255,255,0.03);
+  }
+  .petal-placeholder .icon { font-size: 24px; }
+
+  /* 花芯 */
+  .center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, calc(-50% - 15px));
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 36% 30%,
+        #ffffff         0%,
+        rgba(210,230,255,0.9) 10%,
+        rgba(160,140,255,0.8) 28%,
+        rgba(110,55,230,1)   52%,
+        rgba(48,8,120,1)     76%,
+        rgba(12,2,40,1)     100%
+      );
+    box-shadow:
+      inset 0 2px 5px rgba(255,255,255,0.45),
+      0 0 0 1.5px rgba(170,140,255,0.35),
+      0 0 14px  rgba(130,70,255,0.85),
+      0 0 38px  rgba(100,40,220,0.55),
+      0 0 80px  rgba(80,20,200,0.22);
+    z-index: 10;
+    animation: gemGlow 5s ease-in-out infinite;
+  }
+
+  .center::before {
+    content: '';
+    position: absolute;
+    inset: -13px;
+    border-radius: 50%;
+    border: 1px solid rgba(160,120,255,0.22);
+    animation: haloBreath 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .center::after {
+    content: '';
+    position: absolute;
+    inset: -26px;
+    border-radius: 50%;
+    border: 1px solid rgba(130,90,255,0.11);
+    animation: haloBreath 5s ease-in-out infinite 0.9s;
+    pointer-events: none;
+  }
+
+  @keyframes gemGlow {
+    0%, 100% {
+      box-shadow:
+        inset 0 2px 5px rgba(255,255,255,0.45),
+        0 0 0 1.5px rgba(170,140,255,0.35),
+        0 0 14px rgba(130,70,255,0.85),
+        0 0 38px rgba(100,40,220,0.55),
+        0 0 80px rgba(80,20,200,0.22);
+    }
+    50% {
+      box-shadow:
+        inset 0 2px 5px rgba(255,255,255,0.55),
+        0 0 0 2px rgba(195,165,255,0.5),
+        0 0 22px rgba(155,90,255,1),
+        0 0 58px rgba(120,55,255,0.72),
+        0 0 120px rgba(100,35,230,0.32);
+    }
+  }
+
+  @keyframes haloBreath {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.06); }
+  }
+
+  /* 葉っぱ */
+  .leaf {
+    position: absolute;
+    font-size: 20px;
+    opacity: 0.35;
+    animation: floatLeaf 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .leaf:nth-child(1) { top: 12%; left: 10%;   animation-delay: 0s;   }
+  .leaf:nth-child(2) { top: 72%; left: 7%;    animation-delay: 2.5s; }
+  .leaf:nth-child(3) { top: 15%; right: 9%;   animation-delay: 1s;   }
+  .leaf:nth-child(4) { top: 78%; right: 8%;   animation-delay: 3.5s; }
+  .leaf:nth-child(5) { bottom: 9%; left: 32%; animation-delay: 1.8s; }
+
+  @keyframes floatLeaf {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%       { transform: translateY(-12px) rotate(10deg); }
+  }
+
+  .guide {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.28);
+    font-family: 'Georgia', serif;
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="leaf">🍃</div>
+<div class="leaf">🍃</div>
+<div class="leaf">🍃</div>
+<div class="leaf">🍃</div>
+<div class="leaf">🍃</div>
+
+<div class="flower">
+
+  <div class="petal">
+    <img src="petal1.jpg" alt="scene 1"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+    <div class="petal-placeholder" style="display:none">
+      <span class="icon">🌸</span><span>petal1.jpg</span>
+    </div>
+  </div>
+
+  <div class="petal">
+    <img src="petal2.jpg" alt="scene 2"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+    <div class="petal-placeholder" style="display:none">
+      <span class="icon">🏙️</span><span>petal2.jpg</span>
+    </div>
+  </div>
+
+  <div class="petal">
+    <img src="petal3.jpg" alt="scene 3"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+    <div class="petal-placeholder" style="display:none">
+      <span class="icon">🌃</span><span>petal3.jpg</span>
+    </div>
+  </div>
+
+  <div class="petal">
+    <img src="petal4.jpg" alt="scene 4"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+    <div class="petal-placeholder" style="display:none">
+      <span class="icon">🏚️</span><span>petal4.jpg</span>
+    </div>
+  </div>
+
+  <div class="petal">
+    <img src="petal5.jpg" alt="scene 5"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+    <div class="petal-placeholder" style="display:none">
+      <span class="icon">🏖️</span><span>petal5.jpg</span>
+    </div>
+  </div>
+
+  <div class="petal">
+    <img src="petal6.jpg" alt="scene 6"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+    <div class="petal-placeholder" style="display:none">
+      <span class="icon">🌻</span><span>petal6.jpg</span>
+    </div>
+  </div>
+
+  <div class="petal">
+    <img src="petal7.jpg" alt="scene 7"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+    <div class="petal-placeholder" style="display:none">
+      <span class="icon">🌲</span><span>petal7.jpg</span>
+    </div>
+  </div>
+
+  <div class="petal">
+    <img src="petal8.jpg" alt="scene 8"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+    <div class="petal-placeholder" style="display:none">
+      <span class="icon">🌊</span><span>petal8.jpg</span>
+    </div>
+  </div>
+
+  <div class="center"></div>
+
+</div>
+
+<div class="guide">petal1.jpg 〜 petal8.jpg をHTMLと同じフォルダに置いてください</div>
+
+</body>
+</html>
