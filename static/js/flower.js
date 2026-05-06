@@ -56,12 +56,26 @@ async function copyScreenshot() {
       height: window.innerHeight,
       style: { overflow: 'hidden' },
     });
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    btn.textContent = 'コピー済 ✓';
+
+    let label;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      label = 'コピー済 ✓';
+    } catch {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cosmos-flower.png';
+      a.click();
+      URL.revokeObjectURL(url);
+      label = '保存済 ✓';
+    }
+
+    btn.textContent = label;
     setTimeout(() => { btn.textContent = '📷 コピー'; btn.disabled = false; }, 2000);
   } catch (e) {
     console.error(e);
-    alert('コピーに失敗しました。ブラウザの権限設定をご確認ください。');
+    alert('キャプチャに失敗しました。');
     btn.textContent = '📷 コピー';
     btn.disabled = false;
   } finally {
