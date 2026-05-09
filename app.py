@@ -107,7 +107,7 @@ def upload():
             images.append(url_for('static', filename=f'uploads/{filename}'))
         else:
             images.append(None)
-    return render_template('index.html', images=images)
+    return jsonify({'images': images})
 
 
 @app.route('/generate-prompt', methods=['POST'])

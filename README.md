@@ -43,6 +43,11 @@ python app.py
 ├── templates/
 │   └── index.html          # アップロードフォーム + 花の表示
 └── static/
+    ├── css/
+    │   └── style.css       # スタイル
+    ├── js/
+    │   ├── flower.js       # 花表示画面のJS（プロンプト生成・スクショ）
+    │   └── upload.js       # アップロードフォームのJS（圧縮・プレビュー）
     └── uploads/            # アップロード画像の保存先（git 管理外）
 ```
 
